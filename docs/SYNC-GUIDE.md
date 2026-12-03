@@ -14,7 +14,7 @@
 |------|------|---------|
 | Git | 任意较新版本 | `git --version` |
 | Python | 3.8+ | `python --version` |
-| Python 依赖 | PyMuPDF、requests | `pip install pymupdf requests` |
+| Python 依赖 | PyMuPDF、requests、python-docx、lxml | `pip install pymupdf requests python-docx lxml` |
 | Claude Code | 可正常启动 | — |
 | GitHub 凭证 | 能访问 `searchware73/skills-maker` | `git ls-remote https://github.com/searchware73/skills-maker.git` |
 
@@ -36,12 +36,13 @@ git pull origin main        # 拉取最新提交
 git describe --tags         # 可选：确认版本标签，如 v2.1.0
 ```
 
-## 3. 安装两个技能
+## 3. 安装三个技能
 
 ```bash
 python install.py install lit-research
 python install.py install paper-review
-python install.py list      # 验证：两个都应显示 [已安装]
+python install.py install word-revision
+python install.py list      # 验证：三个都应显示 [已安装]
 ```
 
 - 安装目标目录：`~/.claude/skills/`（Windows 为 `C:\Users\<用户名>\.claude\skills\`）
@@ -52,6 +53,7 @@ python install.py list      # 验证：两个都应显示 [已安装]
 ```bash
 python install.py link lit-research
 python install.py link paper-review
+python install.py link word-revision
 ```
 
 > 注意：Windows 符号链接需开启「开发者模式」或以管理员运行；失败则退回 `install` 模式。
@@ -68,7 +70,9 @@ python install.py link paper-review
 | `humanizer-zh` | paper-review 阶段2 | 必需 |
 | `deep-research` | lit-research Step 2 | 必需 |
 | ARS 插件（含 `academic-paper-reviewer` 技能） | paper-review 阶段5 评审复查 | 必需 |
-| `word-revision` | docx 回源交付（Track Changes） | 可选 |
+
+> `word-revision` 自 v3.0.0 起由本仓库管理（`python install.py install word-revision`），
+> 不再作为外部依赖单独拷贝。
 
 最简办法：从旧机器整体拷贝 `~/.claude/skills/` 下对应目录 + ARS 插件配置。
 
@@ -100,6 +104,8 @@ python tests/test_paper_review/test_migrate_rounds.py         # 轮次迁移（1
 python tests/test_paper_review/test_docs_cli_consistency.py   # 守卫：SKILL/CLI 一致性（10）
 python tests/test_paper_review/test_referenced_files_exist.py # 守卫：引用路径存在性（5）
 python tests/test_paper_review/test_skill_invocation.py       # 阶段5 技能调用名（4）
+python tests/test_word_revision/test_docx_revise.py           # 修订引擎：splice/对象保护/计数门禁/回滚（18）
+python tests/test_word_revision/test_docx_counts.py           # DOCX 对象计数（6）
 python tests/test_lit_research/test_extract_pdf.py            # PDF 页标记（需 PyMuPDF）
 ```
 

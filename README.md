@@ -8,6 +8,7 @@ Claude Code 自定义技能开发与发布工作空间。
 |------|------|------|
 | **lit-research** | 1.0.1 | 文献调研：deep-research 检索 → 查新 → 下载提取 → 建卡 → 去AI化 → 验证入库 |
 | **paper-review** | 2.1.1 | 论文审查：七席合并面板（含数值审计专席）→ 去AI多智能体研讨 → 合并报告 → 修改执行 → 收敛循环；v2.1 扁平目录（每篇论文一目录 + 工程根 INDEX.md）、PDF 全文提取、阶段产物完整性门禁、交付后同轮追加对账；支持稿件类型准则绑定、多版本复审、专家意见对账、三轨定位、RESUME 续跑 |
+| **word-revision** | 3.0.0 | Word 修订写回（Track Changes）：run 级 splice 只改目标文本，保图片/脚注/超链接/书签/交叉引用域/批注锚点；含对象段落自动跳过转人工；应用前后对象计数门禁 + dry-run/报告/回滚 |
 
 ## 安装
 
@@ -18,6 +19,7 @@ git clone https://github.com/<your-username>/skills-maker.git
 cd skills-maker
 python install.py install lit-research
 python install.py install paper-review
+python install.py install word-revision
 ```
 
 ### 方法二：开发模式（符号链接）
@@ -27,7 +29,7 @@ python install.py link lit-research   # 修改即时生效
 python install.py list                 # 查看状态
 ```
 
-安装后重启 Claude Code，技能即可通过 `/lit-research` 或 `/paper-review` 调用。
+安装后重启 Claude Code，技能即可通过 `/lit-research`、`/paper-review` 或 `/word-revision` 调用。
 
 > 在新机器上同步工作空间与安装技能，见 [docs/SYNC-GUIDE.md](docs/SYNC-GUIDE.md)。
 
@@ -65,6 +67,17 @@ python ~/.claude/skills/paper-review/scripts/migrate_layout.py --root <工作空
 
 迁移参数、待确认项处置与下游校验清单详见 [skills/paper-review/references/v21-migration-notes.md](skills/paper-review/references/v21-migration-notes.md)。
 
+### word-revision（Word 修订写回）
+
+```
+/word-revision 报告.docx            # 说明修改要求；写回走 docx_revise.py
+```
+
+流程：`docx_revise.py --list-paragraphs` 生成 1:1 段落清单 → 编辑清单 `edits.json` →
+`--dry-run` 预演（applied/manual/ambiguous）→ 应用（run 级 splice + 对象计数门禁）→
+Word 打开人工校验（Revisions.Count/Comments.Count/对象数）。含图片/脚注/超链接/书签/域/
+批注锚点/既有修订的段落自动跳过并列入 manual，不在自动流程中改写。
+
 ## 测试
 
 ```bash
@@ -89,6 +102,8 @@ python tests/test_paper_review/test_migrate_rounds.py         # 轮次迁移（1
 python tests/test_paper_review/test_docs_cli_consistency.py   # 守卫：SKILL/CLI 一致性（10）
 python tests/test_paper_review/test_referenced_files_exist.py # 守卫：引用路径存在性（5）
 python tests/test_paper_review/test_skill_invocation.py       # 阶段5 技能调用名（4）
+python tests/test_word_revision/test_docx_revise.py           # 修订引擎：splice/对象保护/计数门禁/回滚（18）
+python tests/test_word_revision/test_docx_counts.py           # DOCX 对象计数（6）
 python tests/test_lit_research/test_extract_pdf.py            # PDF 页标记（需 PyMuPDF）
 ```
 
@@ -97,6 +112,7 @@ python tests/test_lit_research/test_extract_pdf.py            # PDF 页标记（
 - Python 3.8+
 - PyMuPDF (`pip install pymupdf`)
 - requests (`pip install requests`)
+- python-docx、lxml（word-revision：`pip install python-docx lxml`）
 - Claude Code（含 ARS 插件用于同行评审）
 
 ## 项目结构
@@ -112,6 +128,10 @@ skills/                  技能目录
     scripts/             Python 脚本（17个 + numeric_checks/ 检查库）
     references/          可替换模板（10个：七席章程/研讨协议/doctype准则/复审协议/v2.1 移交说明等）
     templates/           报告与谱系模板（final-report.md / chain.md）
+  word-revision/         Word 修订写回技能
+    SKILL.md             流程编排
+    scripts/             docx_revise.py（引擎）/ docx_counts.py / word_revision_tool.py（legacy）
+    references/          editing-model.md（段落 ID/编辑 schema/对象保护清单）
 shared/scripts/          共享模块
 install.py               安装工具
 tests/                   测试用例

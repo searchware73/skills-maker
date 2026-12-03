@@ -1,5 +1,33 @@
 # CHANGELOG
 
+## 2026-12-03 — word-revision v3.0.0（纳管 + 安全修订引擎，P0+P1）
+
+> 来源：`docs/handoff-20261124-word-revision-improvements.md`（HM书稿-2026 实测：
+> 原工具会清空含图片/脚注/超链接/书签/域/批注锚点的段落，不能直接运行）。
+> 按升级计划 V1 实施（`docs/skill-upgrade-plan-20261203.md`）。
+
+- **技能纳管（用户可见）**：`~/.claude/skills/word-revision`（用户自撰，无第三方许可顾虑）
+  纳入本仓库 `skills/word-revision/` 作为唯一权威源；`install.py install word-revision` 安装。
+- **新增 `scripts/docx_revise.py` 引擎（用户可见）**：run 级 splice——公共前后缀保留原 run
+  与 `rPr`，仅变更段包 `w:del`/`w:ins`；`--list-paragraphs` 输出 `容器:序号` 段落 ID
+  （document/header/footer/footnotes）与 `w14:paraId`；`--edits` 结构化清单 +
+  `--old-text/--new-text` 简式；`--dry-run`、`--report`、`--rollback`；
+  稳定递增修订 ID、`--author`；`old` 不一致记 ambiguous 不猜改；含对象/域/锚点/非文本/
+  既有修订段落记 manual 跳过；应用前后 media/drawing/tables/footnotes/comments/ext_rels
+  计数门禁（不一致 exit 3 不写回）；同盘原子写入、源文件只读。
+- **新增 `scripts/docx_counts.py`（用户可见）**：DOCX 对象计数（zipfile 直读，不整份加载），
+  供引擎门禁与外部基线盘点。
+- **legacy 补丁（`word_revision_tool.py`）**：未改段落直接跳过（原先会清空重建）、
+  含对象/域/既有修订段落跳过并告警、支持第 4 参数 `--author`、启动提示改用新引擎。
+- **SKILL.md 重写（v3.0.0）**：显式调用流程（清单 → edits.json → dry-run → 应用 →
+  Word 打开人工校验 → 回滚）、硬性安全规则、脚本表、依赖与边界；修正原工具路径错误。
+- **新增 `references/editing-model.md`**：段落 ID、编辑清单 schema、对象保护清单、
+  splice 算法、计数门禁、交付验证与 v3.0 已知限制。
+- **测试**：新增 `tests/test_word_revision/`（fixtures + 18 + 6 = 24 用例）；
+  全套 24 + 既有 326 = 350 用例全绿。
+- 发版：tag `word-revision-v3.0.0`；README/SYNC-GUIDE 技能表与依赖同步
+  （word-revision 不再列为外部依赖）。
+
 ## Unreleased — paper-review v2.2 规范依据与 DOCX 预清理 backlog（docs only）
 
 - 新增 [docs/paper-review-v2.2-standards.md](docs/paper-review-v2.2-standards.md)：
