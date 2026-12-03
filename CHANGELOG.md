@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## 2026-12-03 — book-manuscript-overhaul v0.1.0（新技能）
+
+> 来源：`docs/handoff-20261128-book-manuscript-overhaul.md`（HM书稿-2026 案例，
+> 55.5 万字/137 MB/330 媒体/274 脚注/8,131 修订/277 批注）。按升级计划 V3 实施。
+
+- **新技能**：`skills/book-manuscript-overhaul/`（SKILL.md v0.1.0）——长篇中文书稿
+  出版前整备：Phase 0 基线 → Phase 1 规则 → Phase 2 逐章整备 → Phase 3 全局收口 →
+  Phase 4 交付；门禁 G0–G4；机械项/编辑项/作者项三分与完成判据；日期+版本+阶段命名；
+  里程碑与临时文件纪律（每阶段只留一个里程碑）。
+- **脚本（用户可见）**：`docx_inventory.py`（基线计数+段落清单）、`docx_link_audit.py`
+  （链接清单；--online 可达性，403/超时=unverified 不判死；--check-content 标题提示）、
+  `docx_version_compare.py`（对象计数变化+段落 diff）、`docx_milestone.py`
+  （复制+SHA-256 MANIFEST）、`skill_resolver.py`（跨技能脚本定位，环境变量优先）。
+- **复用**：写回经 word-revision（docx_revise/docx_comments/docx_counts）；审计经
+  paper-review（sanitize_docx/style_lint/fact_ledger/caption_audit/bib_lint）；
+  不复制代码，不建 shared/ 层。
+- **references**：caption-numbering / reference-gb7714 / delivery-checklist /
+  fact-ledger-schema（引用 paper-review）/ comment-style（引用 paper-review）。
+- **测试**：`tests/test_book_manuscript/test_book_scripts.py` 8 用例。
+- 发版：tag `book-manuscript-overhaul-v0.1.0`；README/SYNC-GUIDE 技能表与依赖同步。
+
 ## 2026-12-03 — word-revision v3.1.0（批注模式）
 
 > 来源：`docs/handoff-20261124-word-revision-improvements.md` §6.3/§8（HM书稿案例：

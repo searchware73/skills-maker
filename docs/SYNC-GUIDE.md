@@ -2,7 +2,8 @@
 
 > 适用场景：在另一台笔记本（或重装系统后的机器）上同步 skills-maker 工作空间，
 > 并安装/更新 `lit-research` 与 `paper-review` 两个技能。
-> 最后核对：2026-12-03（对应 paper-review v2.2.0 / lit-research v1.0.1 / word-revision v3.1.0，标签 `paper-review-v2.2.0` / `word-revision-v3.1.0`）。
+> 最后核对：2026-12-03（对应 paper-review v2.2.0 / lit-research v1.0.1 / word-revision v3.1.0 /
+> book-manuscript-overhaul v0.1.0，标签 `paper-review-v2.2.0` / `word-revision-v3.1.0` / `book-manuscript-overhaul-v0.1.0`）。
 
 ---
 
@@ -36,13 +37,14 @@ git pull origin main        # 拉取最新提交
 git describe --tags         # 可选：确认版本标签，如 v2.1.0
 ```
 
-## 3. 安装三个技能
+## 3. 安装四个技能
 
 ```bash
 python install.py install lit-research
 python install.py install paper-review
 python install.py install word-revision
-python install.py list      # 验证：三个都应显示 [已安装]
+python install.py install book-manuscript-overhaul
+python install.py list      # 验证：四个都应显示 [已安装]
 ```
 
 - 安装目标目录：`~/.claude/skills/`（Windows 为 `C:\Users\<用户名>\.claude\skills\`）
@@ -54,6 +56,7 @@ python install.py list      # 验证：三个都应显示 [已安装]
 python install.py link lit-research
 python install.py link paper-review
 python install.py link word-revision
+python install.py link book-manuscript-overhaul
 ```
 
 > 注意：Windows 符号链接需开启「开发者模式」或以管理员运行；失败则退回 `install` 模式。
@@ -73,6 +76,8 @@ python install.py link word-revision
 
 > `word-revision` 自 v3.0.0 起由本仓库管理（`python install.py install word-revision`），
 > 不再作为外部依赖单独拷贝。
+> `book-manuscript-overhaul` 依赖 `word-revision`（写回）与 `paper-review`（审计），
+> 安装顺序：paper-review → word-revision → book-manuscript-overhaul。
 
 最简办法：从旧机器整体拷贝 `~/.claude/skills/` 下对应目录 + ARS 插件配置。
 
@@ -111,6 +116,7 @@ python tests/test_paper_review/test_skill_invocation.py       # 阶段5 技能�
 python tests/test_word_revision/test_docx_revise.py           # 修订引擎：splice/对象保护/计数门禁/回滚（18）
 python tests/test_word_revision/test_docx_comments.py         # 批注注入/删除/审计/清理（8）
 python tests/test_word_revision/test_docx_counts.py           # DOCX 对象计数（6）
+python tests/test_book_manuscript/test_book_scripts.py        # 书稿整备脚本（8）
 python tests/test_lit_research/test_extract_pdf.py            # PDF 页标记（需 PyMuPDF）
 ```
 
