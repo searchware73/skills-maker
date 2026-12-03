@@ -67,7 +67,10 @@ EP = "http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"
 W15 = "http://schemas.microsoft.com/office/word/2012/wordml"
 
 PATH_ATTRS = ("descr", "title", "name", "alt")
-PATH_RE = re.compile(r"(?:[A-Za-z]:[\\/]|\\\\[^\\\s]+|/(?:Users|home|mnt|Volumes)/)")
+# 本地路径：盘符（前面不能紧跟字母，避免 https:// 的 s:/ 误判）、UNC、常见 Unix 目录
+PATH_RE = re.compile(r"(?<![A-Za-z])[A-Za-z]:[\\/]|\\\\[^\\\s]+|"
+                     r"/(?:Users|home|mnt|Volumes)/")
+URL_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*://")
 XML_PARTS = ("word/document.xml",)
 IMAGE_EXTS = (".jpg", ".jpeg", ".png")
 
@@ -86,7 +89,10 @@ def fail(msg, code=2):
 
 
 def looks_like_path(value):
-    return bool(PATH_RE.search(value or ""))
+    value = value or ""
+    if URL_RE.match(value):          # http(s)/file 等 URL 不是本地路径误判来源
+        return False
+    return bool(PATH_RE.search(value))
 
 
 def redact(value, show):

@@ -224,6 +224,22 @@ paper-reviewer 侧 HM书稿-2026 案例（55.5 万字书稿，2026-11-22～28）
   书稿整备实际流程（纯文本段落修订 + 批注）不受影响。
 - claim-verify 维持 v3.0 候选，本期未实施。
 
+### 真实稿冒烟（2026-12-03，HM书稿-2026 V1 副本，132 MB）
+
+产物目录：`D:/WS/paper-reviewer/.claude/smoke-20261203/`（in.docx 副本、out-rev.docx、
+out-comment.docx、各步 JSON/Markdown 报告；原稿未动）。
+
+| 步骤 | 结果 |
+|---|---|
+| sanitize scan | 0 泄漏（修复前误报 76 项）→ 发现 `https://` 的 `s:/` 被盘符正则误判，已修复并发 v2.2.1 |
+| docx_inventory | media 330 / drawing 311 / tables 153 / footnotes 274 / comments 2 / ext_rels 74；8886 段（1420 纯文本可编辑） |
+| docx_revise | dry-run applied 1 / complete；实际应用 5.7 s，对象计数前后一致，verified=true |
+| docx_comments | add 1 条 → 3 条批注，锚点 3/3，无问题 |
+| Word COM | in：0 修订/2 批注；out-rev：1 修订/2 批注；out-comment：0 修订/3 批注；表格 153 / InlineShapes 331 / 脚注 274 三文件一致 |
+
+结论：四技能在真实 132 MB 书稿上端到端可用；paper-review 补丁版 `v2.2.1`
+（tag `paper-review-v2.2.1`）。
+
 ### 待补 push（2026-12-03 网络重置）
 
 本地 tag `book-manuscript-overhaul-v0.1.0` 未推送（main 已推送至 `5cd8b4c`）。

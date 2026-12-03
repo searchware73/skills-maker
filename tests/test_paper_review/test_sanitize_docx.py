@@ -71,7 +71,7 @@ def png_bytes():
     return data[:33] + chunk + data[33:]  # IHDR 之后插入
 
 
-def build_docx(path, image_bytes=None):
+def build_docx(path, image_bytes=None, descr=r"F:\秘密\项目\图1.png"):
     doc = Document()
     doc.core_properties.author = "张三"
     doc.core_properties.last_modified_by = "李四"
@@ -85,11 +85,11 @@ def build_docx(path, image_bytes=None):
                                                        zipfile.ZIP_DEFLATED) as zout:
         for info in zin.infolist():
             data = zin.read(info.filename)
-            if info.filename == "word/document.xml":
+            if info.filename == "word/document.xml" and descr is not None:
                 root = etree.fromstring(data)
                 for el in root.iter():
                     if el.tag.rsplit("}", 1)[-1] == "docPr":
-                        el.set("descr", r"F:\秘密\项目\图1.png")
+                        el.set("descr", descr)
                         break
                 data = etree.tostring(root, xml_declaration=True,
                                       encoding="UTF-8", standalone=True)
@@ -106,6 +106,23 @@ def build_docx(path, image_bytes=None):
                       'office/word/2012/wordml"><w15:person w15:author="张三">'
                       '<w15:presenceInfo w15:userId="live:abc"/></w15:person>'
                       '</w15:people>')
+    os.replace(tmp, path)
+
+
+def inject_external_rel(path, url):
+    tmp = path + ".tmp"
+    with zipfile.ZipFile(path) as zin, zipfile.ZipFile(
+            tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+        for info in zin.infolist():
+            data = zin.read(info.filename)
+            if info.filename == "word/_rels/document.xml.rels":
+                xml = data.decode("utf-8").replace(
+                    "</Relationships>",
+                    '<Relationship Id="rIdExt1" Type="http://schemas.openxml'
+                    'formats.org/officeDocument/2006/relationships/hyperlink" '
+                    'Target="%s" TargetMode="External"/></Relationships>' % url)
+                data = xml.encode("utf-8")
+            zout.writestr(info, data)
     os.replace(tmp, path)
 
 
@@ -240,6 +257,21 @@ class TestClean(Base):
         code, js, err = run(["clean", self.docx, "--keywords", "秘密"])
         self.assertEqual(code, 2, err)
         self.assertGreaterEqual(js["needs_review"], 1)
+
+    def test_url_descr_not_flagged(self):
+        """回归：https:// 的 s:/ 不得被误判为盘符路径"""
+        build_docx(self.docx, jpeg_bytes(),
+                   descr="https://example.com/图1.png")
+        code, js, _ = run(["scan", self.docx])
+        kinds = {f["kind"] for f in js["findings"]}
+        self.assertNotIn("xml-attr", kinds)
+
+    def test_https_external_rel_not_flagged(self):
+        build_docx(self.docx)
+        inject_external_rel(self.docx, "https://example.com/a")
+        code, js, _ = run(["scan", self.docx])
+        kinds = {f["kind"] for f in js["findings"]}
+        self.assertNotIn("external-local", kinds)
 
     def test_help(self):
         p = subprocess.run([sys.executable, SCRIPT, "--help"], capture_output=True)

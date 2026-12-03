@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## 2026-12-03 — paper-review v2.2.1（sanitize 路径误判修复 + 真实稿冒烟）
+
+> 来源：HM书稿-2026 真实稿（132 MB）冒烟测试发现——`https://` 中的 `s:/`
+> 被盘符正则误判为本地路径：74 个外部链接被标成 external-local、URL 型
+> 图片 descr 将被误清。
+
+- **修复 `looks_like_path`**：URL（任意 `scheme://`）直接判为非本地路径；
+  盘符匹配加前置负向环视（前面不得紧跟字母）；UNC 与 Unix 目录规则不变。
+- **回归测试**：+2（URL 型 descr 不标 xml-attr；https 外部关系不标 external-local），
+  sanitize_docx 共 14 用例。
+- **真实稿冒烟（HM书稿-2026 V1 副本，132 MB）**：
+  - sanitize scan：0 泄漏（修复前误报 76 项）；
+  - docx_inventory：media 330 / drawing 311 / tables 153 / footnotes 274 /
+    comments 2 / ext_rels 74；8886 段（1420 个纯文本可编辑段）；
+  - docx_revise：dry-run applied 1 / complete；实际应用 5.7 s，计数前后一致，
+    `verified=true`；
+  - docx_comments：add 1 条 → 3 条批注、锚点 3/3、无问题；
+  - **Word COM 校验**：in 0 修订/2 批注 → out-rev 1 修订/2 批注 →
+    out-comment 0 修订/3 批注；表格 153、InlineShapes 331、脚注 274 三文件一致。
+- 发版：tag `paper-review-v2.2.1`。
+
 ## 2026-12-03 — book-manuscript-overhaul v0.1.0（新技能）
 
 > 来源：`docs/handoff-20261128-book-manuscript-overhaul.md`（HM书稿-2026 案例，
