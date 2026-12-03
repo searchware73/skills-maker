@@ -152,9 +152,14 @@ v1.x 旧产物（扁平 agent_reports/、peer_reports.md 等）与 v2.0 路径�
 `{paper_dir}` = 输入文件所在目录（输入为目录时即该目录本身）。先转换出
 `{paper_dir}/draft/draft.md` 再进流水线：
 
-- **.docx**：执行：`Bash("pandoc <src.docx> -t gfm --extract-media={paper_dir}/draft -o {paper_dir}/draft/draft.md")`；
+- **.docx**：先做 0.0b 预清理（见下），再执行：`Bash("pandoc <src.docx> -t gfm --extract-media={paper_dir}/draft -o {paper_dir}/draft/draft.md")`；
   随后把 `{paper_dir}/draft/media/` 整体移为 `{paper_dir}/draft/figures/`，
   并改写 draft.md 内图片相对路径（`media/` → `figures/`）
+- **.docx 预清理（0.0b，必做）**：先扫描元数据泄漏再转换，避免 draft/figures 继承：
+  执行：`Bash("python {SKILL_DIR}/scripts/sanitize_docx.py scan <src.docx>")`
+  → exit 2（有发现）时执行：`Bash("python {SKILL_DIR}/scripts/sanitize_docx.py clean <src.docx> --report {paper_dir}/draft/sanitize_report.md --manifest {paper_dir}/draft/sanitize_manifest.jsonl")`
+  （exit 1=已清理 / 2=按报告处置需人工项；只动元数据、像素 SHA-256 校验；
+  用户明确要求敏感清理时再加 `--no-backup`，第三方图片署名用 `--keep-image-credits` 保留）
 - **.tex / 源目录**：执行：`Bash("pandoc <main.tex> -t gfm -o {paper_dir}/draft/draft.md")`
   （多文件工程先确认主文件）；源按 v1 二选一规则原样保留（单文件留根 / 工程整体入 v1/）
 - **.pdf**：执行：`Bash("python {SKILL_DIR}/scripts/extract_pdf.py --input <src.pdf> --draft {paper_dir}/draft/draft.md")`
@@ -595,6 +600,7 @@ r{round} 报告**交付后**才收到外部专家意见时（Step 0 未声明 `-
 | setup_env.py | 校验/章节定位/版本轮次路由/config.json（layout=flat-v2.1）/doctype 绑定/v1 二选一检测/覆盖护栏/成本预估/非 md 输入分派指引/根 INDEX.md 创建 | Step 0 |
 | resume.py | RESUME.md 续跑快照 init/set/next/show/check | 各阶段边界 |
 | extract_pdf.py | PDF 全文提取（full-manuscript 专用，v2.1 条目10）：全页无字符上限、`%% [PDF p.N]` 页标记、无书签按字号重建标题并合并被拆标题、过滤页眉页脚/目录点引线、图像按尺寸过滤导出 figures/、参考文献按 [N] 切分 refs.txt、pdf_source_counts.json 源侧计数 | Step 0.0 |
+| sanitize_docx.py | DOCX 敏感信息/元数据预清理（v2.2）：scan/clean/verify；图片 alt 盘符路径、docProps 作者、批注作者、people.xml、JPEG EXIF/XMP、PNG tEXt；只动元数据、像素 SHA-256 校验、同盘原子写回、备份（--no-backup 可选） | Step 0.0b |
 | conversion_audit.py | 源侧 vs draft 结构计数，转换丢失清单；`--source-counts` 回填 PDF 源侧计数（extract_pdf.py 产出） | Step 0 |
 | anchor_map.py | 三轨定位表 init/fill（fill 以 id 为键、requests==entries 强制校验、二进制 PDF 走 PyMuPDF/页标记并留痕 source_extract） | Step 0 / 阶段3 |
 | build_anchor_requests.py | 从 merged_findings.md 自动构建 anchor_requests.json：引文抽取（「」/“”最长片段）、位置解析（L\d+/行N/§X.Y/表N）、weak/ambiguous/not_in_draft/structural_only 标注、needs_manual_quote 待补清单（不静默丢弃） | 阶段3 |
