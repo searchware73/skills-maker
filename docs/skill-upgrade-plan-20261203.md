@@ -236,6 +236,7 @@ out-comment.docx、各步 JSON/Markdown 报告；原稿未动）。
 | docx_revise | dry-run applied 1 / complete；实际应用 5.7 s，对象计数前后一致，verified=true |
 | docx_comments | add 1 条 → 3 条批注，锚点 3/3，无问题 |
 | Word COM | in：0 修订/2 批注；out-rev：1 修订/2 批注；out-comment：0 修订/3 批注；表格 153 / InlineShapes 331 / 脚注 274 三文件一致 |
+| 人工目视 | **2026-12-03 用户确认**：打开 out-rev.docx 可见作者「冒烟」的 1 处修订 |
 
 结论：四技能在真实 132 MB 书稿上端到端可用；paper-review 补丁版 `v2.2.1`
 （tag `paper-review-v2.2.1`）。
