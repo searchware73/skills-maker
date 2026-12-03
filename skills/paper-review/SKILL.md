@@ -218,6 +218,10 @@ PyMuPDF 抽文本 → find_tables 抽表 → 渲染页为 PNG 后 Read 图像。
 - S1（标点）/S2（数字）为 warn，S3（中英混排）/S5（单位空格）为 info；不阻断流水线
 - 语义项（术语/译名/引文）由 S3/S4 席按 `references/standards-checklist.md` 人工核
 
+0.4c 题注三方审计（v2.2；.docx 源且 `--manuscript` 或用户要求时）：
+执行：`Bash("python {SKILL_DIR}/scripts/caption_audit.py --docx <src.docx> --output {run_dir}caption_audit.md")`
+- 正文题注 vs 图/表目录 vs 交叉引用；重号/断档/SEQ 混用/失效引用告警，结果注入 S1/S4 清单
+
 0.5 三轨定位（有 --source 时，见 references/anchor-locator.md）：
 执行：`Bash("python {SKILL_DIR}/scripts/anchor_map.py --review-dir {run_dir} init --draft {file_path} --source <源路径> [--format FMT]")`
 - 失败 → AskUserQuestion 修正或降级双轨（报告注明）
@@ -618,6 +622,7 @@ r{round} 报告**交付后**才收到外部专家意见时（Step 0 未声明 `-
 | sanitize_docx.py | DOCX 敏感信息/元数据预清理（v2.2）：scan/clean/verify；图片 alt 盘符路径、docProps 作者、批注作者、people.xml、JPEG EXIF/XMP、PNG tEXt；只动元数据、像素 SHA-256 校验、同盘原子写回、备份（--no-backup 可选） | Step 0.0b |
 | style_lint.py | 中文规范确定性检查（v2.2）：S1 标点/S2 数字/S3 中英混排/S5 单位空格；规则 ID 与条款依据见 references/standards-checklist.md；输出 JSON + markdown | Step 0.4b |
 | fact_ledger.py | 事实台账（v2.2）：init/import/set/report/validate；候选抽取后立即建行，空台账或全部 pending 禁止；schema 见 references/fact-ledger-schema.md | Step 0.3b/阶段3 |
+| caption_audit.py | 图/表题注三方审计（v2.2）：正文题注 vs 目录 vs 交叉引用；重号/断档/SEQ 混用/失效 REF 告警；输出 JSON + markdown | Step 0.4c/Step 6 |
 | conversion_audit.py | 源侧 vs draft 结构计数，转换丢失清单；`--source-counts` 回填 PDF 源侧计数（extract_pdf.py 产出） | Step 0 |
 | anchor_map.py | 三轨定位表 init/fill（fill 以 id 为键、requests==entries 强制校验、二进制 PDF 走 PyMuPDF/页标记并留痕 source_extract） | Step 0 / 阶段3 |
 | build_anchor_requests.py | 从 merged_findings.md 自动构建 anchor_requests.json：引文抽取（「」/“”最长片段）、位置解析（L\d+/行N/§X.Y/表N）、weak/ambiguous/not_in_draft/structural_only 标注、needs_manual_quote 待补清单（不静默丢弃） | 阶段3 |
