@@ -567,5 +567,41 @@ class TestHistoricVersionRefusal(unittest.TestCase):
         self.assertNotIn("re_review", cfg["rounds"]["r5"])
 
 
+class TestManuscriptMode(unittest.TestCase):
+    """v2.2 书稿模式：--manuscript/--milestone 记入 result 与 config"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = self.tmp.name
+        with open(os.path.join(self.dir, "draft.md"), "w",
+                  encoding="utf-8") as f:
+            f.write(DRAFT_V1)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_manuscript_flags_recorded(self):
+        code, js, err = run_setup(self.dir, "--file", "draft.md",
+                                  "--doctype", "thesis", "--manuscript",
+                                  "--milestone", "p4-0-20261203")
+        self.assertEqual(code, 0, err)
+        self.assertTrue(js["manuscript"])
+        self.assertEqual(js["milestone"], "p4-0-20261203")
+        with open(os.path.join(self.dir, ".review", "config.json"),
+                  encoding="utf-8") as f:
+            cfg = json.load(f)
+        self.assertTrue(cfg["manuscript"])
+        self.assertEqual(cfg["milestone"], "p4-0-20261203")
+        self.assertTrue(cfg["rounds"]["r1"]["manuscript"])
+        self.assertEqual(cfg["rounds"]["r1"]["milestone"], "p4-0-20261203")
+
+    def test_defaults_off(self):
+        code, js, err = run_setup(self.dir, "--file", "draft.md",
+                                  "--doctype", "thesis")
+        self.assertEqual(code, 0, err)
+        self.assertFalse(js["manuscript"])
+        self.assertIsNone(js["milestone"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

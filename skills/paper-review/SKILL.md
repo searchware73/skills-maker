@@ -1,15 +1,20 @@
 ---
 name: paper-review
-version: 2.1.1
+version: 2.2.0
 description: |
-  论文审查技能 v2.1：合并同行评审面板（七席含数值审计专席）→ 去AI审查
+  论文审查技能 v2.2：合并同行评审面板（七席含数值审计专席）→ 去AI审查
   （多智能体研讨）→ 合并报告 → 修改执行 → 收敛循环。支持稿件类型准则绑定
   （--doctype）、同目录多版本与核验式复审（--re-review）、专家意见对账
   （--expert-comments，交付后可同轮追加对账）、源位置三轨定位（--source）、
   PDF 全文提取（extract_pdf.py）、产物完整性门禁、RESUME 跨终端续跑；
-  目录为 v2.1 扁平结构（每篇论文一目录 + 工程根 INDEX.md）。
+  v2.2 新增 DOCX 元数据预清理（sanitize_docx.py）、中文规范检查
+  （style_lint.py，GB/T 15834/15835、CY/T 154、GB 3100 依据）、事实台账
+  （fact_ledger.py）、图/表题注三方审计（caption_audit.py）、书稿整备模式
+  （--manuscript 里程碑与批注工作流）；目录为 v2.1 扁平结构（每篇论文一目录 +
+  工程根 INDEX.md）。
   触发条件：用户说"审查论文"、"review paper"、"论文研讨"、
-  "同行评审"、"去AI审查"、"paper review"、"论文审查"、"复审"等。
+  "同行评审"、"去AI审查"、"paper review"、"论文审查"、"复审"、
+  "书稿整备"、"出版前整备"等。
 allowed-tools:
   - Read
   - Write
@@ -48,7 +53,7 @@ v2.1 增补（对比 v2.0，G1–G4 四组落地）：目录扁平化为「每�
 /paper-review <文件路径> [--section X.Y] [--source <源文件|源目录>] [--format tex|docx|pdf]
               [--doctype TYPE] [--focus panel|de-ai] [--quick] [--rounds N] [--no-fix]
               [--re-review] [--response FILE] [--panel default|full] [--new-run]
-              [--expert-comments FILE]
+              [--expert-comments FILE] [--manuscript] [--milestone NAME]
 ```
 
 | 参数 | 说明 | 默认 |
@@ -66,6 +71,8 @@ v2.1 增补（对比 v2.0，G1–G4 四组落地）：目录扁平化为「每�
 | `--response FILE` | 修订版随附作者回复信（`<paper>/response/response-vN.md`，复审 R&R 追溯用） | 无 |
 | `--panel` | 复审面板范围：default=裁剪席位 / full=七席全开 | default |
 | `--new-run` | 对同一版本强制开启新轮次 r<N+1>（全量重审）；文件版本**低于** config 当前版本时必须显式加本参数，否则拒绝初始化（防改写历史轮次元数据，回流 R-1） | 复用当前轮次 |
+| `--manuscript` | 书稿整备模式（v2.2）：启用事实台账（0.3b）/题注审计（0.4c）/批注工作流与 V1/V2/V3+日期里程碑命名 | 否 |
+| `--milestone NAME` | 里程碑标识（如 `p4-0-20261203`），记入 config/result，供书稿模式交付命名与清单 | 无 |
 | `--expert-comments FILE` | 外部专家意见（`.md` 或 `.docx`；docx 由 expert_reconcile.py 原生解析，零第三方依赖），阶段1后启动对账；报告**交付后**才收到的意见不用本参数，走 Step 6 之后的「交付后追加对账」 | 无 |
 
 **路径占位符约定**：`{SKILL_DIR}` = 本 SKILL.md 所在目录；`{file_path}` `{paper_dir}`
@@ -586,6 +593,21 @@ r{round} 报告**交付后**才收到外部专家意见时（Step 0 未声明 `-
 - **验证**：success==true 且 `distribution.combined` 与综合意见文件分布表一致；
   向用户报告三态计数与合并后分布（本节不重跑 validate_report.py——原报告未动）
 
+### 书稿整备模式（--manuscript，v2.2）
+
+`--manuscript` 时按以下固定顺序执行（普通论文流程不受影响）：
+
+1. Step 0.0b `sanitize_docx.py`（.docx 源）→ 0.3b `fact_ledger.py` init/import
+   （候选**立即建行**）→ 0.4b `style_lint.py` → 0.4c `caption_audit.py`，产物均落 `{run_dir}`。
+2. 阶段3/4：确认项改正文（Word 修订留痕经 word-revision 技能）；**待核项不删、不弱化、
+   不改否定句**，加 Word 批注且只写「请核实：具体内容/矛盾点」（references/comment-style.md）；
+   批注禁止出现内部编号、外部文件路径、来源分级、章节汇总。
+3. 阶段3 前执行 `fact_ledger.py validate --require-complete`：作者项
+   （commented/unverifiable）**不计入已完成**，交付清单逐条列明。
+4. 交付前复核：caption_audit 无 warn；批注数量与台账 commented 一致；
+   V1 只读、V2 整备留痕、V3 作者回稿、final 定稿；文件名带「日期+版本+阶段」
+   （`--milestone` 已记入 config）。
+
 ---
 
 ## 参考文件（references/，可替换模板）
@@ -603,6 +625,7 @@ r{round} 报告**交付后**才收到外部专家意见时（Step 0 未声明 `-
 | format-notes.md | pandoc/PDF 转换与提取注意事项（实测踩坑固化） | Step 0/Step 6 |
 | standards-checklist.md | 规范检查操作清单（S1–S17：标点/数字/中英混排/GB/T 7714—2025/单位/军语/译名/美军装备命名 + 双来源规则） | Step 0.4b/阶段1/阶段2 |
 | fact-ledger-schema.md | 事实台账 schema：列定义、状态语义、来源分级、完成判据、反模式 | Step 0.3b/阶段3 |
+| comment-style.md | Word 批注风格：只写「请核实：…」、禁内部编号/路径/分级/章节汇总、交付前清理检查 | 阶段3/4（书稿模式） |
 | v21-migration-notes.md | v2.1 移交说明：落地目录树、与备忘偏差及原因、migrate_layout.py 全参数与 pending 处置、下游校验命令、新增/变更脚本一览 | 存量迁移 / 下游 /v21-adopt |
 
 ## 模板（templates/）

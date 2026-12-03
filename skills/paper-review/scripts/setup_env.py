@@ -37,6 +37,8 @@
   7. --source/--format/--focus/--no-fix（§十一 第13条）：源路径与格式
      登记进 config.versions 并输出，透传给 conversion_audit / anchor_map；
      --focus 在 Step 0 记录后由 SKILL 路由
+     --manuscript/--milestone（v2.2 书稿整备模式）：记入 config/result，
+     供事实台账/题注审计/批注工作流与 V1/V2/V3+日期里程碑命名使用
   8. Step 0 成本与模式预估（§十 ⑪）：按 doctype 与行数输出 estimate，
      给出 --quick vs 正式模式建议，用户可当场改判
 
@@ -554,6 +556,12 @@ def main():
                         help="复审时面板范围：default=裁剪席位，full=七席全开")
     parser.add_argument("--new-run", action="store_true",
                         help="对同一版本强制开启新轮次 r<N+1>（全量重审）")
+    parser.add_argument("--manuscript", action="store_true",
+                        help="书稿整备模式（v2.2）：启用事实台账/题注审计/批注工作流"
+                             "与里程碑命名（V1/V2/V3 + final）")
+    parser.add_argument("--milestone", metavar="NAME", default=None,
+                        help="里程碑标识（如 p4-0-20261127），记入 config/result，"
+                             "供书稿模式交付命名与清单")
     args = parser.parse_args()
 
     if args.rounds < 1:
@@ -717,6 +725,12 @@ def main():
             r_entry["focus"] = args.focus
         if args.no_fix:
             r_entry["no_fix"] = True
+        if args.manuscript:
+            config["manuscript"] = True
+            r_entry["manuscript"] = True
+        if args.milestone:
+            config["milestone"] = args.milestone
+            r_entry["milestone"] = args.milestone
         config["current_round"] = round_id
 
         # ── doctype：显式声明 > config 继承 > 待确认 ──
@@ -765,6 +779,8 @@ def main():
         result["re_review"] = bool(args.re_review)
         result["focus"] = args.focus
         result["no_fix"] = bool(args.no_fix)
+        result["manuscript"] = bool(args.manuscript)
+        result["milestone"] = args.milestone
         result["source"] = (to_posix(os.path.abspath(args.source))
                             if args.source else None)
         result["source_format"] = (args.format or infer_format(args.source)) \

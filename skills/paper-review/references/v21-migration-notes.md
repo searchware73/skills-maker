@@ -3,7 +3,7 @@
 > **读者**：在 paper-reviewer 等工作空间执行 `/v21-adopt` 的会话与用户。
 > 本文件是 v2.1 落地的**唯一权威移交口径**——与 `docs/handoff-20261108-paper-review-v2.md`
 > 备忘有出入处以本文件为准，不必回读备忘。
-> 版本：paper-review v2.1.1（G1–G4 + 回流修复 R-1–R-6，2026-11-12）。技能安装副本路径以
+> 版本：paper-review v2.2.0（v2.1 + 规范检查/DOCX 预清理/事实台账/题注审计/书稿模式，2026-12-03）。技能安装副本路径以
 > `~/.claude/skills/paper-review/` 为准（下文简写 `{SKILL}`）。
 
 ---
@@ -154,3 +154,17 @@ for f in tests/test_paper_review/test_*.py; do python "$f" || break; done   # 20
 阶段1 拆 1b→门禁→1c/1d，阶段2 拆 2a→门禁→2b/2c（Workflow 代理数≠产物存在）；
 3.2a 改调 build_anchor_requests.py；Step 6 增 6.6 validate_report 机器校验；
 新增「交付后追加对账」节；全部代理 prompt 增防劫持条款。
+
+## 7. v2.2 增量（2026-12-03）
+
+| 新增 | 用途 | 触发 |
+|------|------|------|
+| `sanitize_docx.py`（scan/clean/verify） | DOCX 敏感信息/作者元数据预清理：alt 路径、docProps、批注作者、people、JPEG EXIF/COM、PNG tEXt；只动元数据 + 像素 SHA-256 门禁 | Step 0.0b（.docx 源，先清理再转换） |
+| `style_lint.py` | 中文规范确定性检查（S1 标点/S2 数字/S3 中英混排/S5 单位空格，规则 ID 带条款依据） | Step 0.4b |
+| `fact_ledger.py`（init/import/set/report/validate） | 事实台账：候选抽取后立即建行；空台账或全部 pending 校验失败 | Step 0.3b / 阶段3 |
+| `caption_audit.py` | 图/表题注三方审计：正文 vs 目录 vs 交叉引用；重号/断档/SEQ 混用/失效 REF | Step 0.4c / Step 6 |
+| `setup_env.py --manuscript/--milestone` | 书稿整备模式标记（V1/V2/V3+日期里程碑），记入 config/result | Step 0 |
+| references：`standards-checklist.md` / `fact-ledger-schema.md` / `comment-style.md` | 规范操作清单 / 台账 schema / 批注风格（只写「请核实」，禁内部术语） | 见各文件 |
+
+标准原文仍不入 git（`standards/README.md` + `fetch_standards.py` 按哈希还原）；
+书稿模式的 Word 写回/批注经 word-revision 技能（v3.0 起为本仓库技能）。

@@ -2,7 +2,7 @@
 
 > 适用场景：在另一台笔记本（或重装系统后的机器）上同步 skills-maker 工作空间，
 > 并安装/更新 `lit-research` 与 `paper-review` 两个技能。
-> 最后核对：2026-11-12（对应 paper-review v2.1.1 / lit-research v1.0.1，标签 `v2.1.1`）。
+> 最后核对：2026-12-03（对应 paper-review v2.2.0 / lit-research v1.0.1 / word-revision v3.0.0，标签 `paper-review-v2.2.0`）。
 
 ---
 
@@ -99,6 +99,10 @@ python tests/test_paper_review/test_expert_reconcile.py       # 专家对账 + �
 python tests/test_paper_review/test_validate_report.py        # 交付前机器校验（21）
 python tests/test_paper_review/test_check_artifacts.py        # 产物完整性门禁（12）
 python tests/test_paper_review/test_extract_pdf.py            # PDF 全文提取（25，需 PyMuPDF）
+python tests/test_paper_review/test_sanitize_docx.py          # DOCX 元数据预清理（12）
+python tests/test_paper_review/test_style_lint.py             # 中文规范检查（7）
+python tests/test_paper_review/test_fact_ledger.py            # 事实台账（13）
+python tests/test_paper_review/test_caption_audit.py          # 题注三方审计（7）
 python tests/test_paper_review/test_migrate_layout.py         # 存量迁移 dry-run/apply/幂等/回滚（24）
 python tests/test_paper_review/test_migrate_rounds.py         # 轮次迁移（11）
 python tests/test_paper_review/test_docs_cli_consistency.py   # 守卫：SKILL/CLI 一致性（10）

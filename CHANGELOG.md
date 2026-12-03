@@ -1,5 +1,36 @@
 # CHANGELOG
 
+## 2026-12-03 — paper-review v2.2.0（规范检查 / DOCX 预清理 / 事实台账 / 题注审计 / 书稿模式）
+
+> 来源：paper-reviewer 交接（`docs/handoff-20261123/24/28`、`docs/paper-review-v2.2-standards.md`），
+> 按升级计划 V2 实施（`docs/skill-upgrade-plan-20261203.md`）。
+
+- **sanitize_docx.py（Step 0.0b，用户可见）**：DOCX 敏感信息/作者元数据预清理——
+  scan/clean/verify；图片 alt 盘符路径、docProps 作者、批注作者、people.xml、
+  JPEG EXIF/XMP/COM、PNG tEXt/eXIf；**只动元数据、不动 w:t**；像素 SHA-256 门禁
+  （JPEG 顶层 SOS、PNG IDAT）；EXIF Orientation≠1 跳过；同盘原子写回；备份默认生成
+  （`--no-backup` 仅敏感清理用）；`--keep-image-credits` 保留第三方署名。
+- **style_lint.py（Step 0.4b，用户可见）**：中文规范确定性检查——S1 标点（半角标点/
+  直引号/ASCII 省略号/破折号/书名号嵌套）、S2 数字（两位年份/范围连接号）、
+  S3 中英混排空格、S5 单位空格；规则 ID 带 GB/T 15834、GB/T 15835、CY/T 154、
+  GB 3100 条款依据；输出 JSON + markdown。
+- **规范资源政策（决策 2026-12-03）**：标准原文不入公开仓库；新增
+  `references/standards/fetch_standards.py`（check/from-dir/download，SHA-256 还原）；
+  `references/standards-checklist.md` 为操作清单（S1–S17，含术语核查卡与双来源规则）。
+- **fact_ledger.py（Step 0.3b，用户可见）**：事实台账 init/import/set/report/validate；
+  候选抽取后立即建行；空台账或全部 pending 校验失败；schema 见
+  `references/fact-ledger-schema.md`（来源分级 A/B/C、完成判据、反模式）。
+- **caption_audit.py（Step 0.4c，用户可见）**：图/表题注三方审计——正文题注 vs
+  图/表目录 vs 交叉引用（REF→书签）；重号/断档/SEQ 域与字面混用/失效引用告警。
+- **书稿整备模式（用户可见）**：`setup_env.py --manuscript/--milestone`（记入
+  config/result）；SKILL 新增「书稿整备模式」节：0.0b→0.3b→0.4b→0.4c 固定顺序、
+  待核项不删不改只加批注、`validate --require-complete` 把关、V1/V2/V3+日期命名；
+  批注风格见 `references/comment-style.md`（只写「请核实」，禁内部编号/路径/分级）。
+- **测试**：新增 sanitize_docx 12 / style_lint 7 / fact_ledger 13 / caption_audit 7 /
+  setup_env +2 = 41；全套 **391 用例全绿**（paper-review 23 文件 366 + word-revision 24 +
+  lit-research 1）。
+- 发版：tag `paper-review-v2.2.0`；README/SYNC-GUIDE/移交说明（v2.2 增量节）同步。
+
 ## 2026-12-03 — word-revision v3.0.0（纳管 + 安全修订引擎，P0+P1）
 
 > 来源：`docs/handoff-20261124-word-revision-improvements.md`（HM书稿-2026 实测：
@@ -28,7 +59,7 @@
 - 发版：tag `word-revision-v3.0.0`；README/SYNC-GUIDE 技能表与依赖同步
   （word-revision 不再列为外部依赖）。
 
-## Unreleased — paper-review v2.2 规范依据与 DOCX 预清理 backlog（docs only）
+## 2026-11-23 — 交接材料与规范依据入库（docs only；已随 v2.2.0 实施）
 
 - 新增 [docs/paper-review-v2.2-standards.md](docs/paper-review-v2.2-standards.md)：
   术语/标点/数字/中英混排/参考文献/计量单位/军语/译名的规范依据清单（S1–S11），

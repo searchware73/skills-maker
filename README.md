@@ -7,7 +7,7 @@ Claude Code 自定义技能开发与发布工作空间。
 | 技能 | 版本 | 说明 |
 |------|------|------|
 | **lit-research** | 1.0.1 | 文献调研：deep-research 检索 → 查新 → 下载提取 → 建卡 → 去AI化 → 验证入库 |
-| **paper-review** | 2.1.1 | 论文审查：七席合并面板（含数值审计专席）→ 去AI多智能体研讨 → 合并报告 → 修改执行 → 收敛循环；v2.1 扁平目录（每篇论文一目录 + 工程根 INDEX.md）、PDF 全文提取、阶段产物完整性门禁、交付后同轮追加对账；支持稿件类型准则绑定、多版本复审、专家意见对账、三轨定位、RESUME 续跑 |
+| **paper-review** | 2.2.0 | 论文审查：七席合并面板（含数值审计专席）→ 去AI多智能体研讨 → 合并报告 → 修改执行 → 收敛循环；v2.1 扁平目录（每篇论文一目录 + 工程根 INDEX.md）、PDF 全文提取、阶段产物完整性门禁、交付后同轮追加对账；v2.2 新增 DOCX 元数据预清理、中文规范检查（GB 标准依据）、事实台账、图/表题注三方审计、书稿整备模式（--manuscript）；支持稿件类型准则绑定、多版本复审、专家意见对账、三轨定位、RESUME 续跑 |
 | **word-revision** | 3.0.0 | Word 修订写回（Track Changes）：run 级 splice 只改目标文本，保图片/脚注/超链接/书签/交叉引用域/批注锚点；含对象段落自动跳过转人工；应用前后对象计数门禁 + dry-run/报告/回滚 |
 
 ## 安装
@@ -54,6 +54,7 @@ python install.py list                 # 查看状态
 /paper-review 论文.md --source tex目录            # 源位置三轨定位（tex/docx/pdf）
 /paper-review draft-v2.md --re-review --response response-v2.md   # 核验式复审
 /paper-review 论文.md --expert-comments 专家意见.md               # 专家意见对账（md/docx；交付后可同轮追加，产出 reports/rN-综合审阅意见.md）
+/paper-review 书稿.docx --manuscript --milestone p4-0-20261203    # 书稿整备模式（元数据预清理/事实台账/题注审计/批注工作流）
 ```
 
 流程：Step 0（doctype 绑定/转换审计/引文 lint/成本预估）→ 七席面板（独立审查→讨论撤回→编辑综合）→ 去AI研讨（四代理审计→交叉质询→终裁）→ 合并报告 → 修改执行 → 收敛循环
@@ -97,6 +98,10 @@ python tests/test_paper_review/test_expert_reconcile.py       # 专家对账 + �
 python tests/test_paper_review/test_validate_report.py        # 交付前机器校验（21）
 python tests/test_paper_review/test_check_artifacts.py        # 产物完整性门禁（12）
 python tests/test_paper_review/test_extract_pdf.py            # PDF 全文提取（25，需 PyMuPDF）
+python tests/test_paper_review/test_sanitize_docx.py          # DOCX 元数据预清理（12）
+python tests/test_paper_review/test_style_lint.py             # 中文规范检查（7）
+python tests/test_paper_review/test_fact_ledger.py            # 事实台账（13）
+python tests/test_paper_review/test_caption_audit.py          # 题注三方审计（7）
 python tests/test_paper_review/test_migrate_layout.py         # 存量迁移 dry-run/apply/幂等/回滚（24）
 python tests/test_paper_review/test_migrate_rounds.py         # 轮次迁移（11）
 python tests/test_paper_review/test_docs_cli_consistency.py   # 守卫：SKILL/CLI 一致性（10）
@@ -125,8 +130,8 @@ skills/                  技能目录
     references/          可替换模板（4个）
   paper-review/          论文审查技能
     SKILL.md             流程编排
-    scripts/             Python 脚本（17个 + numeric_checks/ 检查库）
-    references/          可替换模板（10个：七席章程/研讨协议/doctype准则/复审协议/v2.1 移交说明等）
+    scripts/             Python 脚本（21个 + numeric_checks/ 检查库）
+    references/          可替换模板（13个：七席章程/研讨协议/doctype准则/复审协议/规范清单/v2.1 移交说明等）
     templates/           报告与谱系模板（final-report.md / chain.md）
   word-revision/         Word 修订写回技能
     SKILL.md             流程编排
