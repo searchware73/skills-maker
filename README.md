@@ -8,7 +8,7 @@ Claude Code 自定义技能开发与发布工作空间。
 |------|------|------|
 | **lit-research** | 1.0.1 | 文献调研：deep-research 检索 → 查新 → 下载提取 → 建卡 → 去AI化 → 验证入库 |
 | **paper-review** | 2.2.0 | 论文审查：七席合并面板（含数值审计专席）→ 去AI多智能体研讨 → 合并报告 → 修改执行 → 收敛循环；v2.1 扁平目录（每篇论文一目录 + 工程根 INDEX.md）、PDF 全文提取、阶段产物完整性门禁、交付后同轮追加对账；v2.2 新增 DOCX 元数据预清理、中文规范检查（GB 标准依据）、事实台账、图/表题注三方审计、书稿整备模式（--manuscript）；支持稿件类型准则绑定、多版本复审、专家意见对账、三轨定位、RESUME 续跑 |
-| **word-revision** | 3.0.0 | Word 修订写回（Track Changes）：run 级 splice 只改目标文本，保图片/脚注/超链接/书签/交叉引用域/批注锚点；含对象段落自动跳过转人工；应用前后对象计数门禁 + dry-run/报告/回滚 |
+| **word-revision** | 3.1.0 | Word 修订与批注写回（Track Changes）：run 级 splice 只改目标文本，保图片/脚注/超链接/书签/交叉引用域/批注锚点；含对象段落自动跳过转人工；对象计数门禁 + dry-run/回滚；批注注入/删除/审计/清理（整段锚定） |
 
 ## 安装
 
@@ -108,6 +108,7 @@ python tests/test_paper_review/test_docs_cli_consistency.py   # 守卫：SKILL/C
 python tests/test_paper_review/test_referenced_files_exist.py # 守卫：引用路径存在性（5）
 python tests/test_paper_review/test_skill_invocation.py       # 阶段5 技能调用名（4）
 python tests/test_word_revision/test_docx_revise.py           # 修订引擎：splice/对象保护/计数门禁/回滚（18）
+python tests/test_word_revision/test_docx_comments.py         # 批注注入/删除/审计/清理（8）
 python tests/test_word_revision/test_docx_counts.py           # DOCX 对象计数（6）
 python tests/test_lit_research/test_extract_pdf.py            # PDF 页标记（需 PyMuPDF）
 ```
@@ -135,7 +136,7 @@ skills/                  技能目录
     templates/           报告与谱系模板（final-report.md / chain.md）
   word-revision/         Word 修订写回技能
     SKILL.md             流程编排
-    scripts/             docx_revise.py（引擎）/ docx_counts.py / word_revision_tool.py（legacy）
+    scripts/             docx_revise.py（引擎）/ docx_comments.py（批注）/ docx_counts.py / word_revision_tool.py（legacy）
     references/          editing-model.md（段落 ID/编辑 schema/对象保护清单）
 shared/scripts/          共享模块
 install.py               安装工具

@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## 2026-12-03 — word-revision v3.1.0（批注模式）
+
+> 来源：`docs/handoff-20261124-word-revision-improvements.md` §6.3/§8（HM书稿案例：
+> 29 条待核批注、删除旧批注 39，Word `Comments.Count=30` 验证通过）。
+
+- **新增 `scripts/docx_comments.py`（用户可见）**：`add`（按 0 基段落索引注入整段批注，
+  自动创建 comments 部件/关系/内容类型；pStyle af5 + annotationRef）、`delete`
+  （删 comment + 锚点；只匹配 comment* 标签，同 id 脚注引用不受影响；保留
+  commentsIds/Extended/Extensible 条目）、`audit`（批注数/锚点 1:1/内部术语扫描，
+  问题 exit 3）、`clean`（删空批注；`--delete-flagged` 删内部术语批注并报告原因）。
+- **SKILL.md**：新增「批注模式（v3.1.0）」六步工作流（清单→comments.json→add→audit→clean→
+  Word 校验）与脚本表；已知限制更新（跨容器段落仍转人工，批注可正常注入）。
+- **测试**：新增 `test_docx_comments.py` 8 用例（add/audit/delete 同 id 脚注保护/
+  clean/孤立锚点 exit 3）。
+- 发版：tag `word-revision-v3.1.0`。
+
 ## 2026-12-03 — paper-review v2.2.0（规范检查 / DOCX 预清理 / 事实台账 / 题注审计 / 书稿模式）
 
 > 来源：paper-reviewer 交接（`docs/handoff-20261123/24/28`、`docs/paper-review-v2.2-standards.md`），

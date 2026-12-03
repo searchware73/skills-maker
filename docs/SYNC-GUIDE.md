@@ -2,7 +2,7 @@
 
 > 适用场景：在另一台笔记本（或重装系统后的机器）上同步 skills-maker 工作空间，
 > 并安装/更新 `lit-research` 与 `paper-review` 两个技能。
-> 最后核对：2026-12-03（对应 paper-review v2.2.0 / lit-research v1.0.1 / word-revision v3.0.0，标签 `paper-review-v2.2.0`）。
+> 最后核对：2026-12-03（对应 paper-review v2.2.0 / lit-research v1.0.1 / word-revision v3.1.0，标签 `paper-review-v2.2.0` / `word-revision-v3.1.0`）。
 
 ---
 
@@ -109,6 +109,7 @@ python tests/test_paper_review/test_docs_cli_consistency.py   # 守卫：SKILL/C
 python tests/test_paper_review/test_referenced_files_exist.py # 守卫：引用路径存在性（5）
 python tests/test_paper_review/test_skill_invocation.py       # 阶段5 技能调用名（4）
 python tests/test_word_revision/test_docx_revise.py           # 修订引擎：splice/对象保护/计数门禁/回滚（18）
+python tests/test_word_revision/test_docx_comments.py         # 批注注入/删除/审计/清理（8）
 python tests/test_word_revision/test_docx_counts.py           # DOCX 对象计数（6）
 python tests/test_lit_research/test_extract_pdf.py            # PDF 页标记（需 PyMuPDF）
 ```

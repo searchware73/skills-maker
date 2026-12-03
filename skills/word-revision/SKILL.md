@@ -1,12 +1,14 @@
 ---
 name: word-revision
-version: 3.0.0
+version: 3.1.0
 description: |
-  Word 文档修订模式（Track Changes）写回技能：run 级 splice 只改目标文本，
+  Word 文档修订模式（Track Changes）与批注写回技能：run 级 splice 只改目标文本，
   不碰图片/脚注/超链接/书签/交叉引用域/批注锚点/既有修订；含对象段落自动跳过
-  转人工；应用前后对象计数校验，dry-run/报告/回滚齐备。用于把审阅意见落成
-  Word 修订留痕稿。触发条件：用户说"Word 修订"、"留痕修改"、"Track Changes"、
-  "逐句修订"、"在 Word 上标注修改"、"修订模式"等。
+  转人工；应用前后对象计数校验，dry-run/报告/回滚齐备；v3.1 支持批注注入/
+  删除/审计/清理（整段锚定，不误删同 id 脚注引用）。用于把审阅意见落成
+  Word 修订留痕稿、把待核项写成 Word 批注。触发条件：用户说"Word 修订"、
+  "留痕修改"、"Track Changes"、"逐句修订"、"在 Word 上标注修改"、"修订模式"、
+  "加批注"、"Word 批注"等。
 allowed-tools:
   - Read
   - Write
@@ -63,8 +65,26 @@ allowed-tools:
 | 脚本 | 用途 |
 |------|------|
 | `scripts/docx_revise.py` | 新引擎：`--list-paragraphs` / `--edits` 应用 / `--dry-run` / `--rollback`；run 级 splice、对象保护、计数门禁、稳定修订 ID、`--author` |
+| `scripts/docx_comments.py` | 批注模式（v3.1）：add（按段落索引注入整段批注）/ delete / audit（数量·锚点·内部术语）/ clean（空批注与 --delete-flagged）；保留 commentsIds/Extended/Extensible，不误删同 id 脚注引用 |
 | `scripts/docx_counts.py` | 对象计数（media/drawing/tables/footnotes/comments/ext_rels），供引擎与外部盘点 |
 | `scripts/word_revision_tool.py` | legacy 入口（原 md 全文重写流程）；已打 P0 补丁：未改段落跳过、含对象段落跳过、`--author`。**仅兼容旧用法，新流程一律用 docx_revise.py** |
+
+## 批注模式（v3.1.0）
+
+用于「无法确认、保留原文、请作者核实」的条目（批注不是审阅结论）：
+
+1. 取段落索引：`Bash("python {SKILL_DIR}/scripts/docx_revise.py --src <in.docx> --list-paragraphs")`
+2. 写 `comments.json`：`{"<0基段落索引>": "请核实：{逐字引用的待核对象}。", …}`
+3. 注入：`Bash("python {SKILL_DIR}/scripts/docx_comments.py add --src <in.docx> --out <out.docx> --comments-json <comments.json> --author 整备 --initials ZB")`
+4. 审计：`Bash("python {SKILL_DIR}/scripts/docx_comments.py audit --src <out.docx> --output <report.md>")`
+   —— 锚点必须 1:1（start/end/ref 各一）；内部术语批注（F-编号/台账文件名/A-B 分级/本地路径/章节汇总）列入清单；
+   problems 非空 exit 3。
+5. 清理：`Bash("python {SKILL_DIR}/scripts/docx_comments.py clean --src <out.docx> --out <clean.docx> --delete-flagged")`
+6. Word 打开验证：`Comments.Count` 与预期一致；接受修订不影响批注。
+
+批注风格（只写「请核实」、禁内部术语）见 paper-review 的 `references/comment-style.md`。
+**删除批注**：`docx_comments.py delete --src … --out … --ids 39,40`
+（保留 commentsIds/Extended/Extensible 条目；只匹配 comment* 标签，同 id 脚注引用不受影响）。
 
 ## 依赖与边界
 
@@ -73,8 +93,8 @@ allowed-tools:
   本技能只负责写回；"待核项"用批注模式（v3.1）而非修订。
 - 与 book-manuscript-overhaul：书稿整备的写回步骤调用本技能；resolver 解析
   `WORD_REVISION_DIR` → `~/.claude/skills/word-revision/scripts`。
-- 不支持（v3.0）：表格/页眉页脚/脚注/文本框内的**含对象**段落自动改写（跳过记 manual）、
-  批注注入（v3.1）、跨容器（已有 ins/del）段落编辑（v3.1）。
+- 不支持（v3.1）：表格/页眉页脚/脚注/文本框内的**含对象**段落自动改写（跳过记 manual）、
+  跨容器（段落已有 ins/del）的自动修订（仍跳过；批注可正常注入）。
 
 ## 失败回退
 
