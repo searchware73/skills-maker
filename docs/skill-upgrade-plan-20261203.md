@@ -211,16 +211,24 @@ paper-reviewer 侧 HM书稿-2026 案例（55.5 万字书稿，2026-11-22～28）
 | 阶段 | 状态 | 提交 / 标签 | 验证 |
 |---|---|---|---|
 | V0 | done | `f29fc6c`（已推送） | fetch_standards check 5/5 哈希通过；守卫 15 绿 |
-| V1 | done | `8bd720a` + tag `word-revision-v3.0.0`（**本地，待补 push**） | 350 用例全绿（新增 24）；install 后 diff -rq 空 |
-| V2 | doing | | |
-| V3 | todo | | |
+| V1 | done | `8bd720a` + tag `word-revision-v3.0.0`（已推送） | 350 用例全绿（新增 24）；install 后 diff -rq 空 |
+| V2 | done | `f9c64d6`/`1ee8b20`/`375f4bc`/`47c01fc`，发版 `3b627bd` + tag `paper-review-v2.2.0`（已推送） | 391 用例全绿（新增 41）；install 后 diff -rq 空 |
+| V3 | done（附说明） | word-revision `26f1263` + tag `word-revision-v3.1.0`（已推送）；book-manuscript-overhaul `5cd8b4c` + tag `book-manuscript-overhaul-v0.1.0`（**本地，待补 push**） | 407 用例全绿（新增 16）；两技能 install 后 diff -rq 空 |
+
+### V3 范围说明
+
+- 已交付：word-revision 3.1.0 批注模式（add/delete/audit/clean）；
+  book-manuscript-overhaul 0.1.0（SKILL + 5 脚本 + 5 references + 8 用例）。
+- **未实现（明确记录）**：跨容器段落（已有 `w:ins/w:del`）的自动最小 diff 修订——
+  实现风险高（可能吞掉前批修订/批注锚点），v3.1 仍按 manual 跳过并在 SKILL 注明；
+  书稿整备实际流程（纯文本段落修订 + 批注）不受影响。
+- claim-verify 维持 v3.0 候选，本期未实施。
 
 ### 待补 push（2026-12-03 网络重置）
 
-本地 main 领先远端：`8bd720a`（word-revision v3.0.0）及本进度提交；tag `word-revision-v3.0.0`
-已在本地。恢复网络后执行：
+本地 tag `book-manuscript-overhaul-v0.1.0` 未推送（main 已推送至 `5cd8b4c`）。
+恢复网络后执行：
 
 ```bash
-git push origin main
-git push origin word-revision-v3.0.0
+git push origin book-manuscript-overhaul-v0.1.0
 ```
