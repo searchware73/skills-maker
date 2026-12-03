@@ -205,3 +205,22 @@ paper-reviewer 侧 HM书稿-2026 案例（55.5 万字书稿，2026-11-22～28）
 - word-revision 纳管：用户确认该技能为本人所写，无第三方来源/许可顾虑（2026-12-03）。
 - 两项架构决策（不建 shared/；标准原文不入公开仓库）已于 2026-12-03 认可。
 - claim-verify 本期不实施，仅留设计记录。
+
+## 实施进度
+
+| 阶段 | 状态 | 提交 / 标签 | 验证 |
+|---|---|---|---|
+| V0 | done | `f29fc6c`（已推送） | fetch_standards check 5/5 哈希通过；守卫 15 绿 |
+| V1 | done | `8bd720a` + tag `word-revision-v3.0.0`（**本地，待补 push**） | 350 用例全绿（新增 24）；install 后 diff -rq 空 |
+| V2 | doing | | |
+| V3 | todo | | |
+
+### 待补 push（2026-12-03 网络重置）
+
+本地 main 领先远端：`8bd720a`（word-revision v3.0.0）及本进度提交；tag `word-revision-v3.0.0`
+已在本地。恢复网络后执行：
+
+```bash
+git push origin main
+git push origin word-revision-v3.0.0
+```
