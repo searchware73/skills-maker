@@ -205,6 +205,11 @@ PyMuPDF 抽文本 → find_tables 抽表 → 渲染页为 PNG 后 Read 图像。
   回填源侧计数，tables/figures/equations 不再为 null）
 - **验证**：success==true；`missing` 中丢失清单将注入 1a 配置卡共同豁免与各席 prompt
 
+0.4b 规范检查（v2.2；`--manuscript` 或用户要求规范核查时必做，普通稿件建议每轮跑）：
+执行：`Bash("python {SKILL_DIR}/scripts/style_lint.py --input {file_path} --output {run_dir}style_lint.md")`
+- S1（标点）/S2（数字）为 warn，S3（中英混排）/S5（单位空格）为 info；不阻断流水线
+- 语义项（术语/译名/引文）由 S3/S4 席按 `references/standards-checklist.md` 人工核
+
 0.5 三轨定位（有 --source 时，见 references/anchor-locator.md）：
 执行：`Bash("python {SKILL_DIR}/scripts/anchor_map.py --review-dir {run_dir} init --draft {file_path} --source <源路径> [--format FMT]")`
 - 失败 → AskUserQuestion 修正或降级双轨（报告注明）
@@ -584,6 +589,7 @@ r{round} 报告**交付后**才收到外部专家意见时（Step 0 未声明 `-
 | convergence-criteria.md | 收敛条件、停滞处理、评分来源与映射 | 阶段5 |
 | anchor-locator.md | 三轨定位说明、反查机制与诚实边界 | Step 0/阶段3/Step 6 |
 | format-notes.md | pandoc/PDF 转换与提取注意事项（实测踩坑固化） | Step 0/Step 6 |
+| standards-checklist.md | 规范检查操作清单（S1–S17：标点/数字/中英混排/GB/T 7714—2025/单位/军语/译名/美军装备命名 + 双来源规则） | Step 0.4b/阶段1/阶段2 |
 | v21-migration-notes.md | v2.1 移交说明：落地目录树、与备忘偏差及原因、migrate_layout.py 全参数与 pending 处置、下游校验命令、新增/变更脚本一览 | 存量迁移 / 下游 /v21-adopt |
 
 ## 模板（templates/）
@@ -601,6 +607,7 @@ r{round} 报告**交付后**才收到外部专家意见时（Step 0 未声明 `-
 | resume.py | RESUME.md 续跑快照 init/set/next/show/check | 各阶段边界 |
 | extract_pdf.py | PDF 全文提取（full-manuscript 专用，v2.1 条目10）：全页无字符上限、`%% [PDF p.N]` 页标记、无书签按字号重建标题并合并被拆标题、过滤页眉页脚/目录点引线、图像按尺寸过滤导出 figures/、参考文献按 [N] 切分 refs.txt、pdf_source_counts.json 源侧计数 | Step 0.0 |
 | sanitize_docx.py | DOCX 敏感信息/元数据预清理（v2.2）：scan/clean/verify；图片 alt 盘符路径、docProps 作者、批注作者、people.xml、JPEG EXIF/XMP、PNG tEXt；只动元数据、像素 SHA-256 校验、同盘原子写回、备份（--no-backup 可选） | Step 0.0b |
+| style_lint.py | 中文规范确定性检查（v2.2）：S1 标点/S2 数字/S3 中英混排/S5 单位空格；规则 ID 与条款依据见 references/standards-checklist.md；输出 JSON + markdown | Step 0.4b |
 | conversion_audit.py | 源侧 vs draft 结构计数，转换丢失清单；`--source-counts` 回填 PDF 源侧计数（extract_pdf.py 产出） | Step 0 |
 | anchor_map.py | 三轨定位表 init/fill（fill 以 id 为键、requests==entries 强制校验、二进制 PDF 走 PyMuPDF/页标记并留痕 source_extract） | Step 0 / 阶段3 |
 | build_anchor_requests.py | 从 merged_findings.md 自动构建 anchor_requests.json：引文抽取（「」/“”最长片段）、位置解析（L\d+/行N/§X.Y/表N）、weak/ambiguous/not_in_draft/structural_only 标注、needs_manual_quote 待补清单（不静默丢弃） | 阶段3 |
