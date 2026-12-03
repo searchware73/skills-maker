@@ -198,6 +198,14 @@ setup_env.py 收到非 md 的 `--file` 时拒绝进入流水线（exit 1）并�
 破损处记入报告，不计入 P0/P1/P2。**密码保护 PDF 回退链**（Read 拒读时）：
 PyMuPDF 抽文本 → find_tables 抽表 → 渲染页为 PNG 后 Read 图像。
 
+0.3b 事实台账（v2.2；`--manuscript` 或用户要求事实核查时必做）：
+执行：`Bash("python {SKILL_DIR}/scripts/fact_ledger.py init --ledger {run_dir}fact-ledger.csv")`
+候选抽取后**立即导入**（每行一条，可写「章节<TAB>主张」）：
+执行：`Bash("python {SKILL_DIR}/scripts/fact_ledger.py import --ledger {run_dir}fact-ledger.csv --input {paper_dir}/draft/fact-candidates.txt")`
+逐条核验：改正文/加批注后执行 `Bash("python {SKILL_DIR}/scripts/fact_ledger.py set --ledger {run_dir}fact-ledger.csv --id F-0001 --status changed --tier A --conclusion …")`；
+阶段3 前执行 `Bash("python {SKILL_DIR}/scripts/fact_ledger.py validate --ledger {run_dir}fact-ledger.csv --require-complete")`
+（空台账或全部 pending 即 exit 1；schema 见 references/fact-ledger-schema.md）
+
 0.4 转换审计前置（§十⑥，有 --source 或明确转换产物时必做）：
 执行：`Bash("python {SKILL_DIR}/scripts/conversion_audit.py --source <源路径> --draft {file_path} --output {run_dir}conversion_audit.md")`
 - 源为 PDF 且 0.0 产出过 `draft/pdf_source_counts.json` 时**必须**追加
@@ -590,6 +598,7 @@ r{round} 报告**交付后**才收到外部专家意见时（Step 0 未声明 `-
 | anchor-locator.md | 三轨定位说明、反查机制与诚实边界 | Step 0/阶段3/Step 6 |
 | format-notes.md | pandoc/PDF 转换与提取注意事项（实测踩坑固化） | Step 0/Step 6 |
 | standards-checklist.md | 规范检查操作清单（S1–S17：标点/数字/中英混排/GB/T 7714—2025/单位/军语/译名/美军装备命名 + 双来源规则） | Step 0.4b/阶段1/阶段2 |
+| fact-ledger-schema.md | 事实台账 schema：列定义、状态语义、来源分级、完成判据、反模式 | Step 0.3b/阶段3 |
 | v21-migration-notes.md | v2.1 移交说明：落地目录树、与备忘偏差及原因、migrate_layout.py 全参数与 pending 处置、下游校验命令、新增/变更脚本一览 | 存量迁移 / 下游 /v21-adopt |
 
 ## 模板（templates/）
@@ -608,6 +617,7 @@ r{round} 报告**交付后**才收到外部专家意见时（Step 0 未声明 `-
 | extract_pdf.py | PDF 全文提取（full-manuscript 专用，v2.1 条目10）：全页无字符上限、`%% [PDF p.N]` 页标记、无书签按字号重建标题并合并被拆标题、过滤页眉页脚/目录点引线、图像按尺寸过滤导出 figures/、参考文献按 [N] 切分 refs.txt、pdf_source_counts.json 源侧计数 | Step 0.0 |
 | sanitize_docx.py | DOCX 敏感信息/元数据预清理（v2.2）：scan/clean/verify；图片 alt 盘符路径、docProps 作者、批注作者、people.xml、JPEG EXIF/XMP、PNG tEXt；只动元数据、像素 SHA-256 校验、同盘原子写回、备份（--no-backup 可选） | Step 0.0b |
 | style_lint.py | 中文规范确定性检查（v2.2）：S1 标点/S2 数字/S3 中英混排/S5 单位空格；规则 ID 与条款依据见 references/standards-checklist.md；输出 JSON + markdown | Step 0.4b |
+| fact_ledger.py | 事实台账（v2.2）：init/import/set/report/validate；候选抽取后立即建行，空台账或全部 pending 禁止；schema 见 references/fact-ledger-schema.md | Step 0.3b/阶段3 |
 | conversion_audit.py | 源侧 vs draft 结构计数，转换丢失清单；`--source-counts` 回填 PDF 源侧计数（extract_pdf.py 产出） | Step 0 |
 | anchor_map.py | 三轨定位表 init/fill（fill 以 id 为键、requests==entries 强制校验、二进制 PDF 走 PyMuPDF/页标记并留痕 source_extract） | Step 0 / 阶段3 |
 | build_anchor_requests.py | 从 merged_findings.md 自动构建 anchor_requests.json：引文抽取（「」/“”最长片段）、位置解析（L\d+/行N/§X.Y/表N）、weak/ambiguous/not_in_draft/structural_only 标注、needs_manual_quote 待补清单（不静默丢弃） | 阶段3 |
