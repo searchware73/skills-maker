@@ -348,6 +348,9 @@ r2 忽略清单转为豁免记录）；删除 q10-1 目录前须用户确认。
 
 ## 十一、v2.1 backlog（记录在案，v2.0 不实施）
 
+> **v2.2 backlog 候选（2026-11-23 起）**：DOCX 敏感信息与作者元数据预清理，
+> 见 [handoff-20261123-paper-review-v2.2-backlog.md](handoff-20261123-paper-review-v2.2-backlog.md)。
+
 1. **图表审计专趟**：逐图渲染 PDF 核轴标签/图例/图题与正文对位（he 图1.3、li 图 alt 误标、xue 图4.2 缺轴标签）；
    v2.0 先作为 S4/S7 清单条目存在，不建独立工具
 2. **Response Letter 骨架**：从路线图自动生成 R→A→C 三栏骨架，随最终报告产出（仿真稿决议曾手写 Instructions，应固化）

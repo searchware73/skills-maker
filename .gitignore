@@ -34,6 +34,8 @@ tests/**/output/
 # Large files
 *.pdf
 !tests/**/fixtures/*.pdf
+# 标准原文不入库（决策 2026-12-03；本机留存，fetch_standards.py 按哈希还原）
+skills/paper-review/references/standards/*.html
 
 # Word lock files
 ~$*

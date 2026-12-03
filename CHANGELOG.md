@@ -1,5 +1,34 @@
 # CHANGELOG
 
+## Unreleased — paper-review v2.2 规范依据与 DOCX 预清理 backlog（docs only）
+
+- 新增 [docs/paper-review-v2.2-standards.md](docs/paper-review-v2.2-standards.md)：
+  术语/标点/数字/中英混排/参考文献/计量单位/军语/译名的规范依据清单（S1–S11），
+  含 GB/T 15834、GB/T 15835、CY/T 154、GB/T 7714—2025、GB 3100 系列、军语、新华社译名、术语在线等。
+- 新增 [docs/handoff-20261123-paper-review-v2.2-backlog.md](docs/handoff-20261123-paper-review-v2.2-backlog.md)：
+  DOCX 敏感信息与作者元数据预清理（`sanitize_docx.py` + Step 0.0b）backlog。
+- 新增技能资源 `skills/paper-review/references/standards/`：GB/T 15834、GB/T 15835、CY/T 154、
+  GB/T 7714—2025、GB 3100 原文与 README。**标准原文不入 git**（决策 2026-12-03：公开仓库、
+  无再分发许可）；仓库只版本化 README、哈希、`US-STANDARDS.md` 与
+  `standards/fetch_standards.py`（check/from-dir/download 三子命令，SHA-256 校验还原）。
+- 规范依据补充 S12–S17：MIL-STD-196G（JETDS）、DoD 4120.15-L/DoD Instruction 4120.15（MDS）、
+  SECNAVINST 5030.8D（舰艇命名）、1963 Tri-Service 导弹命名、JP 1-02（美军术语）、data.af.mil；
+  并记录"术语核查卡 + 双来源规则"与独立 `claim-verify` 技能候选（v3.0 考虑）。
+- 新增 [docs/handoff-20261124-word-revision-improvements.md](docs/handoff-20261124-word-revision-improvements.md)：
+  word-revision 技能完善交接（对象保护、run 级 splice、dry-run/回滚、表格/页眉页脚/脚注覆盖、回归夹具）。
+- 新增 [docs/word-revision-safe-wrapper.py](docs/word-revision-safe-wrapper.py)：安全包装参考实现
+  （跳过未改/含对象段落 + 1:1 段落映射 + 对象计数校验）。
+- 新增 [docs/handoff-20261128-book-manuscript-overhaul.md](docs/handoff-20261128-book-manuscript-overhaul.md)：
+  书稿整备专用技能交接（book-manuscript-overhaul 候选，Phase 0–4 + 门禁 G0–G4）。
+- 新增 [docs/skill-upgrade-plan-20261203.md](docs/skill-upgrade-plan-20261203.md)：技能升级计划
+  （V0 文档治理 → V1 word-revision 3.0.0 → V2 paper-review 2.2.0 → V3 word-revision 3.1.0 +
+  book-manuscript-overhaul 0.1.0；claim-verify 留 v3.0 设计记录）。
+- **架构决策（2026-12-03）**：不建通用 `shared/` 层（install.py 只 copytree 技能目录）——
+  DOCX 写回能力只在 word-revision 实现一份，其余技能经 resolver 跨技能调用；只读审计随技能自带。
+  交接文档已按此修订口径（handoff-20261123/24/28、paper-review-v2.2-standards §1.1）。
+- `.gitignore` 恢复 `*.pdf` 忽略（删除 standards 例外）；标准原文本机留存、不入库。
+- 未发版，不影响 v2.1.1 安装副本。
+
 ## 2026-11-12 — paper-review v2.1.1（回流修复 R-1–R-6）
 
 > 来自 paper-reviewer 工作空间 `/v21-adopt` 实测回流
