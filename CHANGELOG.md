@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## 2026-12-05 — p-codec v1.0.0（新技能）
+
+> 来源：`d:/WS/sundry/tools/p_codec/`，按 skills-maker 结构迁入 `skills/p-codec/`。
+
+- **新技能**：`skills/p-codec/`（SKILL.md v1.0.0）——8 位编号 + 3 位字母的 p 编码；
+  p 是 0–17575 的整数；支持单条/批量正向、单条/批量反向、换密码。
+- **脚本**：`scripts/p_codec.py`（16 位 Feistel，10 轮，HMAC-SHA256 + cycle-walking；
+  3 位 26 进制字母）；`p_codec` / `p_codec.cmd` 快捷入口。
+- **安全与校验**：主密码通过 GUI 密码框输入，可为空；所有模式强制自校验；
+  批量使用临时文件 + 回读校验 + 原子替换；失败自动清理，错误摘要不含编码/p/密码。
+- **便利性**：`--help` 带示例；支持 `p_codec 8位编号 p` 与 `p_codec 11位编码`；
+  批量正向默认只识别 `p` / `P` 列。
+- **测试**：`tests/test_p_codec/test_p_codec.py`（9 用例）；`--selftest` 穷举 17,576 值 PASS。
+- **文档**：`references/usage.md`、`algorithm.md`、`test-vectors.md`；
+  `docs/handoff-20261205-p-codec.md`。
+
 ## 2026-12-03 — paper-review v2.2.1（sanitize 路径误判修复 + 真实稿冒烟）
 
 > 来源：HM书稿-2026 真实稿（132 MB）冒烟测试发现——`https://` 中的 `s:/`

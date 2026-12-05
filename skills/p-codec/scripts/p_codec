@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# p_codec 快捷入口：p_codec 8位编号 p / p_codec 11位编码
+exec python "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/p_codec.py" "$@"

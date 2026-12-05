@@ -1,9 +1,10 @@
 # 新机器同步与安装指南
 
 > 适用场景：在另一台笔记本（或重装系统后的机器）上同步 skills-maker 工作空间，
-> 并安装/更新 `lit-research` 与 `paper-review` 两个技能。
-> 最后核对：2026-12-03（对应 paper-review v2.2.1 / lit-research v1.0.1 / word-revision v3.1.0 /
-> book-manuscript-overhaul v0.1.0，标签 `paper-review-v2.2.0` / `word-revision-v3.1.0` / `book-manuscript-overhaul-v0.1.0`）。
+> 并安装/更新仓库内各技能。
+> 最后核对：2026-12-05（对应 paper-review v2.2.1 / lit-research v1.0.1 / word-revision v3.1.0 /
+> book-manuscript-overhaul v0.1.0 / p-codec v1.0.0，标签 `paper-review-v2.2.0` / `word-revision-v3.1.0` /
+> `book-manuscript-overhaul-v0.1.0`）。
 
 ---
 
@@ -37,14 +38,15 @@ git pull origin main        # 拉取最新提交
 git describe --tags         # 可选：确认版本标签，如 v2.1.0
 ```
 
-## 3. 安装四个技能
+## 3. 安装五个技能
 
 ```bash
 python install.py install lit-research
 python install.py install paper-review
 python install.py install word-revision
 python install.py install book-manuscript-overhaul
-python install.py list      # 验证：四个都应显示 [已安装]
+python install.py install p-codec
+python install.py list      # 验证：五个都应显示 [已安装]
 ```
 
 - 安装目标目录：`~/.claude/skills/`（Windows 为 `C:\Users\<用户名>\.claude\skills\`）
@@ -57,6 +59,7 @@ python install.py link lit-research
 python install.py link paper-review
 python install.py link word-revision
 python install.py link book-manuscript-overhaul
+python install.py link p-codec
 ```
 
 > 注意：Windows 符号链接需开启「开发者模式」或以管理员运行；失败则退回 `install` 模式。
@@ -84,7 +87,7 @@ python install.py link book-manuscript-overhaul
 ## 5. 验证
 
 1. **重启 Claude Code**（技能列表仅在启动时加载）
-2. 输入 `/`，确认能看到 `lit-research`、`paper-review`
+2. 输入 `/`，确认能看到 `lit-research`、`paper-review`、`p-codec`
 3. 跑仓库自带测试确认脚本环境正常（应全部 OK）：
 
 ```bash
@@ -118,6 +121,7 @@ python tests/test_word_revision/test_docx_comments.py         # 批注注入/删
 python tests/test_word_revision/test_docx_counts.py           # DOCX 对象计数（6）
 python tests/test_book_manuscript/test_book_scripts.py        # 书稿整备脚本（8）
 python tests/test_lit_research/test_extract_pdf.py            # PDF 页标记（需 PyMuPDF）
+python tests/test_p_codec/test_p_codec.py                    # p-codec（9 用例）
 ```
 
 4. 抽查安装副本与仓库一致：
@@ -125,6 +129,7 @@ python tests/test_lit_research/test_extract_pdf.py            # PDF 页标记（
 ```bash
 diff -rq skills/paper-review ~/.claude/skills/paper-review
 diff -rq skills/lit-research ~/.claude/skills/lit-research
+diff -rq skills/p-codec ~/.claude/skills/p-codec
 ```
 
 ## 6. 日常双向同步习惯
