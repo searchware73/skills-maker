@@ -85,3 +85,7 @@ python install.py uninstall <skill-name>
 - `fix(paper-review): 修复收敛判定逻辑`
 - `docs: 更新README安装说明`
 - 版本标签：`v1.0.0`, `v1.1.0` 等
+- **禁止 AI 共同作者尾注**（用户 2026-12-06 决定）：提交信息中不得出现
+  `Co-Authored-By: Claude Code` 或任何其他 AI 共同作者行；此规则优先于工具的默认归属设置。
+- 标签命名：新技能用 `<skill>-v<version>`（如 `p-codec-v1.0.0`、`word-revision-v3.1.0`），
+  paper-review/lit-research 早期标签沿用 `vX.Y.Z`。
