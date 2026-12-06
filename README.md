@@ -152,6 +152,7 @@ python tests/test_lit_research/test_extract_pdf.py            # PDF 页标记（
 - PyMuPDF (`pip install pymupdf`)
 - requests (`pip install requests`)
 - python-docx、lxml（word-revision：`pip install python-docx lxml`）
+- openpyxl（p-codec 批量 xlsx：`pip install openpyxl`）
 - openpyxl（p-codec 批量 Excel；单条/CSV 不需要）
 - tkinter（p-codec GUI 密码框；Python 自带）
 - Claude Code（含 ARS 插件用于同行评审）

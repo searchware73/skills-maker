@@ -16,7 +16,7 @@
 |------|------|---------|
 | Git | 任意较新版本 | `git --version` |
 | Python | 3.8+ | `python --version` |
-| Python 依赖 | PyMuPDF、requests、python-docx、lxml | `pip install pymupdf requests python-docx lxml` |
+| Python 依赖 | PyMuPDF、requests、python-docx、lxml、openpyxl（p-codec 批量 xlsx） | `pip install pymupdf requests python-docx lxml openpyxl` |
 | Claude Code | 可正常启动 | — |
 | GitHub 凭证 | 能访问 `searchware73/skills-maker` | `git ls-remote https://github.com/searchware73/skills-maker.git` |
 
