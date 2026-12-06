@@ -37,6 +37,12 @@ tests/**/output/
 # 标准原文不入库（决策 2026-12-03；本机留存，fetch_standards.py 按哈希还原）
 skills/paper-review/references/standards/*.html
 
+# 测试夹具必须入库（覆盖上面的通用忽略：output/、.review/、*.pdf）
+!tests/**/fixtures/**
+!tests/**/fixtures/**/.review/
+!tests/**/fixtures/**/.review/**
+!tests/**/fixtures/**/*.pdf
+
 # Word lock files
 ~$*
 

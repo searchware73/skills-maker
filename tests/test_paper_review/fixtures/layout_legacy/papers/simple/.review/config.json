@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "paper_dir": "D:/legacy-ws/papers/simple",
+  "doctype": "full-paper",
+  "versions": {
+    "v1": {"source_root": ".", "draft": "draft.md", "response": null},
+    "v2": {"source_root": "sources/v2", "draft": "draft-v2.md", "response": "response-v2.md"}
+  },
+  "current_version": "v2",
+  "rounds": {"r1": {"version": "v1"}, "r2": {"version": "v2"}},
+  "current_round": "r2",
+  "exemptions": [],
+  "withdrawals": [],
+  "adjudications": []
+}
